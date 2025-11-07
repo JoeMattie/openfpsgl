@@ -11,8 +11,17 @@
 #include <math.h>
 #include <float.h>
 #include <GL/glut.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/html5.h>
+#endif
+
+#ifndef DISABLE_AUDIO
 #include <al/al.h>
 #include <al/alut.h>
+#endif
+
 #define DEBUG 0
 #define PI 3.1415926535897932
 //#define PI 3.14159
@@ -28,6 +37,7 @@
 
 void init(void);
 
+#ifndef DISABLE_AUDIO
 ALuint SOUNDbuffer[NUM_SOUND_BUFFERS];
 ALuint SOUNDsource[NUM_SOUND_SOURCES];
 ALuint SOUNDenvironment[NUM_SOUND_ENVIRONMENTS];
@@ -41,8 +51,13 @@ ALsizei SOUNDfreq;
 
 ALenum SOUNDformat;
 ALvoid *SOUNDdata;
+#endif
 
+#ifdef DISABLE_AUDIO
+bool Audio = false;
+#else
 bool Audio = true;
+#endif
 
 int windowID;
 bool fullscreen = false;
@@ -301,7 +316,9 @@ void enemyDie(int enemy)
 
 	enemies[enemy].currentanimation=2;
 	enemies[enemy].dying = true;
+#ifndef DISABLE_AUDIO
 	alSourceStop(SOUNDsource[NUM_SOUND_SOURCES+enemy]);
+#endif
 }
 
 void Die()
@@ -310,9 +327,15 @@ void Die()
 	playerHealth=0;
 	if(Audio)
 	{
+		#ifndef DISABLE_AUDIO
 		alSourceStop(SOUNDsource[2]);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcei(SOUNDsource[2],AL_BUFFER,SOUNDbuffer[0]);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcePlay(SOUNDsource[2]);
+		#endif
 	}
 	playerUp.X=1.0;
 	playerUp.Y=0.0;
@@ -432,14 +455,22 @@ void drawConsole()
 	glLoadIdentity();
 
 	glColor3d(0.1,0.1,0.1);
+#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
 	glBegin(GL_QUADS);
+#endif
 		glVertex2d(0,0);
 		glVertex2d(actualX,0);
 		glVertex2d(actualX,actualY/2+20);
 		glVertex2d(0,actualY/2+20);
 	glEnd();
 	glColor3d(0.8,0.8,0.8);
+#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
 	glBegin(GL_QUADS);
+#endif
 		glVertex2d(0,actualY/2+2);
 		glVertex2d(actualX,actualY/2+2);
 		glVertex2d(actualX,actualY/2+18);
@@ -467,7 +498,11 @@ void drawConsole()
 		if(consoleCursorPosition==i)
 		{
 			glColor3d(0.1,0.9,0.1);
-			glBegin(GL_QUADS);
+		#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
+	glBegin(GL_QUADS);
+#endif
 				glVertex2d(cursorPos-glutBitmapWidth(GLUT_BITMAP_HELVETICA_10, consoleCommand[i]),actualY/2+6);
 				glVertex2d(cursorPos,actualY/2+6);
 				glVertex2d(cursorPos,actualY/2+16);
@@ -1415,6 +1450,7 @@ void initializeAll()
 
 void initializeSounds()
 {
+#ifndef DISABLE_AUDIO
 	ALboolean loop;
 	ALfloat sourceP[3];
 	ALfloat sourceV[3];
@@ -1427,74 +1463,140 @@ void initializeSounds()
 	alGenBuffers(NUM_SOUND_BUFFERS,&SOUNDbuffer[0]);
 
 	alutLoadWAVFile("Death.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[0],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Jetpack.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[1],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Enemygrumble.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[2],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Enemysighting.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[3],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Enemyhunting.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[4],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Enemyattack.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[5],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("Gunfire.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[6],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("PlayerDamage.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[7],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alutLoadWAVFile("EnemyHurt.wav",&SOUNDformat,&SOUNDdata,&SOUNDsize,&SOUNDfreq,&loop);
+	#ifndef DISABLE_AUDIO
 	alBufferData(SOUNDbuffer[8],SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
+	#endif
 	alutUnloadWAV(SOUNDformat,SOUNDdata,SOUNDsize,SOUNDfreq);
 
 	alGenSources(NUM_SOUND_SOURCES+totalEnemies,&SOUNDsource[0]);
 
 	//gun
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[0],AL_PITCH,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[0],AL_GAIN,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[0],AL_POSITION,SOUNDlistenerP);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[0],AL_VELOCITY,SOUNDlistenerV);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[0],AL_BUFFER,SOUNDbuffer[6]);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[0],AL_LOOPING,AL_FALSE);
+	#endif
 
 	//jetpack
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[1],AL_PITCH,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[1],AL_GAIN,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[1],AL_POSITION,SOUNDlistenerP);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[1],AL_VELOCITY,SOUNDlistenerV);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[1],AL_BUFFER,SOUNDbuffer[1]);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[1],AL_LOOPING,AL_TRUE);
+	#endif
 
 	//player
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[2],AL_PITCH,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[2],AL_GAIN,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[2],AL_POSITION,SOUNDlistenerP);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[2],AL_VELOCITY,SOUNDlistenerV);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[2],AL_BUFFER,SOUNDbuffer[7]);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[2],AL_LOOPING,AL_FALSE);
+	#endif
 
 	//enemy hurt sounds
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[3],AL_PITCH,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcef(SOUNDsource[3],AL_GAIN,1.0f);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[3],AL_POSITION,SOUNDlistenerP);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcefv(SOUNDsource[3],AL_VELOCITY,SOUNDlistenerV);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[3],AL_BUFFER,SOUNDbuffer[8]);
+	#endif
+	#ifndef DISABLE_AUDIO
 	alSourcei(SOUNDsource[3],AL_LOOPING,AL_FALSE);
+	#endif
 
 	//enemy
 
@@ -1508,14 +1610,27 @@ void initializeSounds()
 		sourceV[1]=0;
 		sourceV[2]=0;
 
+		#ifndef DISABLE_AUDIO
 		alSourcef(SOUNDsource[i],AL_PITCH,1.0f);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcef(SOUNDsource[i],AL_GAIN,1.0f);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[i],AL_POSITION,sourceP);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[i],AL_VELOCITY,sourceV);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcei(SOUNDsource[i],AL_BUFFER,SOUNDbuffer[2]);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcei(SOUNDsource[i],AL_LOOPING,AL_TRUE);
+		#endif
 		if(Audio) alSourcePlay(SOUNDsource[i]);
 	}
+#endif
 }
 
 void loadAll(char *allname)
@@ -1804,7 +1919,11 @@ void displayMenu(int menuIndex)
 	glLoadIdentity();
 
 	glColor3d(0.0,0.0,0.2);
+#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
 	glBegin(GL_QUADS);
+#endif
 		glVertex2d(actualX/2-menuBGwidth/2,actualY/2-menuBGheight/2);
 		glVertex2d(actualX/2+menuBGwidth/2,actualY/2-menuBGheight/2);
 		glVertex2d(actualX/2+menuBGwidth/2,actualY/2+menuBGheight/2);
@@ -1815,7 +1934,11 @@ void displayMenu(int menuIndex)
 		tabWidth += glutBitmapWidth(GLUT_BITMAP_HELVETICA_12, menus[menuIndex].text[i]);
 
 	glColor3d(0.0,0.0,0.3);
+#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
 	glBegin(GL_QUADS);
+#endif
 		glVertex2d(actualX/2-menuBGwidth/2,actualY/2-(menuBGheight/2+menuHeadingOffset+menuHeadingSize));
 		glVertex2d(actualX/2-menuBGwidth/2+tabWidth+menuHeadingOffset,actualY/2-(menuBGheight/2+menuHeadingOffset+menuHeadingSize));
 		glVertex2d(actualX/2-menuBGwidth/2+tabWidth+menuHeadingOffset,actualY/2-menuBGheight/2);
@@ -1894,7 +2017,11 @@ void displayMenu(int menuIndex)
 		int pwidth = 0;
 
 		glColor3d(0.4,0.05,0.05);
-		glBegin(GL_QUADS);
+	#ifdef __EMSCRIPTEN__
+	glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_QUADS
+#else
+	glBegin(GL_QUADS);
+#endif
 			glVertex2d(actualX/2-100,actualY/2-20);
 			glVertex2d(actualX/2+100,actualY/2-20);
 			glVertex2d(actualX/2+100,actualY/2+20);
@@ -2274,9 +2401,15 @@ void moveEnemy()
 				{
 					if(Audio)
 					{
+						#ifndef DISABLE_AUDIO
 						alSourceStop(SOUNDsource[NUM_SOUND_SOURCES+i]);
+						#endif
+						#ifndef DISABLE_AUDIO
 						alSourcei(SOUNDsource[NUM_SOUND_SOURCES+i],AL_BUFFER,SOUNDbuffer[3]);
+						#endif
+						#ifndef DISABLE_AUDIO
 						alSourcePlay(SOUNDsource[NUM_SOUND_SOURCES+i]);
+						#endif
 					}
 					enemies[i].state=1;
 				}
@@ -2284,9 +2417,15 @@ void moveEnemy()
 				{
 					if(Audio)
 					{
+						#ifndef DISABLE_AUDIO
 						alSourceStop(SOUNDsource[NUM_SOUND_SOURCES+i]);
+						#endif
+						#ifndef DISABLE_AUDIO
 						alSourcei(SOUNDsource[NUM_SOUND_SOURCES+i],AL_BUFFER,SOUNDbuffer[4]);				
+						#endif
+						#ifndef DISABLE_AUDIO
 						alSourcePlay(SOUNDsource[NUM_SOUND_SOURCES+i]);
+						#endif
 					}
 					enemies[i].state=2;
 				}
@@ -2311,7 +2450,9 @@ void moveEnemy()
 						{						
 							playerHealth-=enemies[i].attackDamage;						
 							if(Audio)
+								#ifndef DISABLE_AUDIO
 								alSourcePlay(SOUNDsource[2]);
+								#endif
 						}
 						else if(!playerDead)
 							Die();
@@ -2326,9 +2467,15 @@ void moveEnemy()
 			{
 				if(enemies[i].state!=0 && Audio)
 				{
+					#ifndef DISABLE_AUDIO
 					alSourceStop(SOUNDsource[NUM_SOUND_SOURCES+i]);
+					#endif
+					#ifndef DISABLE_AUDIO
 					alSourcei(SOUNDsource[NUM_SOUND_SOURCES+i],AL_BUFFER,SOUNDbuffer[2]);
+					#endif
+					#ifndef DISABLE_AUDIO
 					alSourcePlay(SOUNDsource[NUM_SOUND_SOURCES+i]);
+					#endif
 				}
 
 				enemies[i].currentanimation = 0;
@@ -2400,7 +2547,11 @@ void drawModel(frameStruct &frame)
 {
 	for(int i=0; i<frame.totalFaces; ++i)
 	{
+#ifdef __EMSCRIPTEN__
+		glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_POLYGON
+#else
 		glBegin(GL_POLYGON);
+#endif
 		for(int k=0; k<frame.faces[i].numPoints; ++k)
 		{					
 			glNormal3d(	frame.normals[frame.faces[i].normIndex[k]].X,
@@ -2439,7 +2590,11 @@ void display()
 		{
 			for(int i=0; i<models[playerModelIndex].totalFaces; ++i)
 			{
-				glBegin(GL_POLYGON);
+		#ifdef __EMSCRIPTEN__
+		glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_POLYGON
+#else
+		glBegin(GL_POLYGON);
+#endif
 				for(int k=0; k<models[playerModelIndex].faces[i].numPoints; ++k)
 				{					
 					glNormal3d(	models[playerModelIndex].normals[models[playerModelIndex].faces[i].normIndex[k]].X,
@@ -2529,7 +2684,11 @@ void display()
 		for(i=objects[o].firstFace; i<objects[o].firstFace+objects[o].numFaces; ++i)	
 		{			
 //			facesdrawn++;
-			glBegin(GL_POLYGON);
+	#ifdef __EMSCRIPTEN__
+		glBegin(GL_TRIANGLE_FAN);  // WebGL doesn't support GL_POLYGON
+#else
+		glBegin(GL_POLYGON);
+#endif
 			for(k=0; k<faces[i].numPoints; ++k)
 			{					
 				glNormal3d(	normals[faces[i].normIndex[k]].X,
@@ -2618,7 +2777,9 @@ void deInit()
 	delete [] menus;
 
 	for(i=0; i<NUM_SOUND_SOURCES+totalEnemies;++i)
+		#ifndef DISABLE_AUDIO
 		alSourceStop(SOUNDsource[i]);
+		#endif
 }
 
 void processConsoleCommand(char *command)
@@ -2914,7 +3075,9 @@ void keyboard(unsigned char key, int x, int y)
 		{
 			if(Audio)
 			{
+				#ifndef DISABLE_AUDIO
 				alSourcePlay(SOUNDsource[1]);
+				#endif
 			}
 			playerJump = true;
 			playerJumping=playerJumpThrust;
@@ -2966,7 +3129,9 @@ void upKey(unsigned char key, int x, int y)
 	if(key==keys.jump)
 	{
 		if(Audio)
+			#ifndef DISABLE_AUDIO
 			alSourceStop(SOUNDsource[1]);
+			#endif
 		playerJump=false;
 	}
 	else if(key==keys.walkUp || key==keys.walkDown)
@@ -3044,10 +3209,18 @@ void timerOne(int value)
 		SOUNDlistenerP[2]=playerPosition.Z;
 
 		alListenerfv(AL_POSITION,SOUNDlistenerP);
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[0],AL_POSITION,SOUNDlistenerP);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[1],AL_POSITION,SOUNDlistenerP);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[2],AL_POSITION,SOUNDlistenerP);
+		#endif
+		#ifndef DISABLE_AUDIO
 		alSourcefv(SOUNDsource[3],AL_POSITION,SOUNDlistenerP);
+		#endif
 
 		for(i=NUM_SOUND_SOURCES;i<NUM_SOUND_SOURCES+totalEnemies;++i)
 		{
@@ -3059,8 +3232,12 @@ void timerOne(int value)
 			sourceV[1]=0;
 			sourceV[2]=0;
 
+			#ifndef DISABLE_AUDIO
 			alSourcefv(SOUNDsource[i],AL_POSITION,sourceP);
+			#endif
+			#ifndef DISABLE_AUDIO
 			alSourcefv(SOUNDsource[i],AL_VELOCITY,sourceV);
+			#endif
 		}
 	}
 
@@ -3101,7 +3278,9 @@ void timerTwo(int value)
 
 void Shoot()
 {
+	#ifndef DISABLE_AUDIO
 	alSourcePlay(SOUNDsource[0]);
+	#endif
 
 	for(int i=0; i<totalEnemies; ++i)
 	{
@@ -3136,7 +3315,9 @@ void Shoot()
 			}
 			if(Audio)
 			{
+				#ifndef DISABLE_AUDIO
 				alSourcePlay(SOUNDsource[3]);				
+				#endif
 			}
 		}	
 	}
@@ -3360,7 +3541,9 @@ void firstRun()
 
 int main(int argc, char ** argv)
 {
+#ifndef DISABLE_AUDIO
 	alutInit(&argc, argv);
+#endif
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 
@@ -3379,6 +3562,8 @@ int main(int argc, char ** argv)
 
 	glutMainLoop();
 	deInit();
+#ifndef DISABLE_AUDIO
 	alutExit();
+#endif
 	return 0;
 }

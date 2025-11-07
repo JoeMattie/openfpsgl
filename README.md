@@ -7,6 +7,20 @@ It has been hosted on sourceforge since then:
 
 https://sourceforge.net/projects/openfpsgl/
 
+## Browser Version (NEW!)
+
+This game has been ported to run in web browsers using Emscripten!
+
+**To build and run in the browser:**
+1. Install Emscripten (see [BUILD.md](BUILD.md) for instructions)
+2. Run `make` to compile
+3. Run `make serve` to start a web server
+4. Open http://localhost:8080/openfps.html in your browser
+
+See **[BUILD.md](BUILD.md)** for complete build instructions and troubleshooting.
+
+## Native Build
+
 Everything is pretty straightforward.  You will need to download and install the openAL SDK for whichever platform you intend to compile on (you can find it here: http://developer.creative.com/scripts/DC_D&H_Games-Downloads.asp?opt=2 or at www.openal.org/downloads)  I HAVE noticed a few crashing bugs/memory leaks, but nothing too showstopping.
 
 Known bugs:

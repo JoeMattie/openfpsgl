@@ -1,0 +1,28 @@
+# Build artifacts
+openfps.html
+openfps.js
+openfps.wasm
+openfps.data
+*.o
+*.out
+*.exe
+
+# Emscripten cache
+.emscripten_cache/
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+wrap_audio.py
+
+# OS files
+.DS_Store
+Thumbs.db
